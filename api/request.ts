@@ -9,7 +9,7 @@ interface HttpResponse<T> {
 }
 
 // API基础URL - 根据环境配置
-const API_BASE_URL =  'https://bet-hp.ebag7.com/api'; // 生产环境
+const API_BASE_URL =  'https://bet.ebag7.com/api'; // 生产环境
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -66,17 +66,7 @@ axiosInstance.interceptors.response.use(
       switch (code) {
         case 1000:
           return data.data;
-        case 1001:
-          // 处理充值弹窗逻辑
-          Alert.alert('提示', '需要充值才能继续使用');
-          return Promise.reject({ message, code, data });
-        case 1002:
-          // 处理特殊弹窗逻辑
-          Alert.alert('提示', message);
-          return Promise.reject({ message, code, data });
-        case 2000:
-          Alert.alert('提示', message);
-          return Promise.reject({ message, code, data });
+  
         default:
           return Promise.reject({ message, code, data });
       }

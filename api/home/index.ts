@@ -1,4 +1,4 @@
-import {axiosInstance} from "../request";
+import { axiosInstance } from "../request";
 
 /**
  * @returns appData 
@@ -59,6 +59,10 @@ export function registerSetting() {
 
 /**
  * @returns 登陆
+ * @param data {country_code
+password
+phone
+}
  */ 
 export function joinLogin(data: any) {
   return axiosInstance({

@@ -1,11 +1,9 @@
-import { countryApi } from '@/api/home';
-import { api } from '@/api/request';
+import { countryApi, joinLogin } from '@/api/home';
 import { Image } from 'expo-image';
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Button, Card, Dialog, HelperText, List, Portal, Text, TextInput } from 'react-native-paper';
-
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, Card, Dialog, HelperText, List, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -25,34 +23,47 @@ export default function LoginScreen() {
     dialCode: ''
   });
   const [showCountryModal, setShowCountryModal] = useState(false);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState('');
+  
   // login 事件
   const onLogin = async () => {
      try {
        setSubmitting(true);
 
        if (!username || !password) {
-         Alert.alert("提示", "请输入账号和密码");
+        changeSnackbarVisible(true,"请输入账号和密码")
          setSubmitting(false);
          return;
        }
-
-      // 调用登录API
-      const response = await api.post<{token: string, user: any}>('/auth/login', {
-        username,
+       
+       joinLogin({
+        country_code:selectedCountry.code,
+        phone:username,
         password
-      });
+       }).then((res: any) => {
+        changeSnackbarVisible(true,"登录成功！")
 
+        setSnackbarVisible(true);
+        // router.replace("/");
+       }).catch((err: any) => {
+       
+        changeSnackbarVisible(true,err.message)
+       }).finally(() => {
+        setSubmitting(false);
+       });
 
-       Alert.alert("成功", "登录成功！");
-       router.replace("/");
      } catch (error: any) {
-       console.error('登录失败:', error);
-       Alert.alert("错误", error.message || "登录失败，请检查网络连接");
-     } finally {
+       changeSnackbarVisible(true,error.message)
        setSubmitting(false);
      }
   };
 
+  // 提示
+  const changeSnackbarVisible = (type:boolean,message: string) => {
+    setSnackbarMessage(message);
+    setSnackbarVisible(type);
+  };
   useEffect(() => {
    
       countryApi().then((res: any) => {
@@ -245,6 +256,20 @@ export default function LoginScreen() {
           </Dialog.Actions>
         </Dialog>
       </Portal>
+      
+      {/* Snackbar 提示 */}
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={3000}
+        style={styles.snackbar}
+        wrapperStyle={styles.snackbarWrapper}
+       
+      >
+        <Text style={styles.snackbarText}>{snackbarMessage} 
+          
+        </Text>
+      </Snackbar>
     </View>
   );
 }
@@ -326,6 +351,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     color: '#333',
+    minWidth:30
   },
   dropdownArrow: {
     fontSize: 12,
@@ -363,5 +389,28 @@ const styles = StyleSheet.create({
     minWidth: 100,
     flex: 0,
     borderRadius: 5,
+  },
+  snackbar: {
+    backgroundColor: '#333',
+    borderRadius: 8,
+    marginHorizontal: 16,
+    alignSelf: 'center',
+    minWidth: 200,
+    maxWidth: '80%',
+  },
+  snackbarText: {
+    textAlign: 'center',
+    color: '#fff',
+    fontSize: 14,
+    paddingVertical: 8,
+  },
+  snackbarWrapper: {
+    position: 'absolute',
+    bottom: '50%',
+    left: 0,
+    right: 0,
+    zIndex: 1000,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
