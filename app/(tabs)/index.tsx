@@ -1,8 +1,8 @@
 
-import { getAppInfoApi } from '@/api/home';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ScrollView, Text } from "react-native";
+import { Button } from 'react-native-paper';
 
 
 export default function HomeScreen() {
@@ -15,15 +15,22 @@ export default function HomeScreen() {
       }, 1000);
     }
   }, []);
-  useEffect(() => {
-    getAppInfoApi().then(res => {
-      console.log('app info', res);
-    });
-  }, []);
+ 
+  const btnPressHandle = ()=>{
+    console.log(222)
+  }
   return (
     <>
-      <ScrollView>
+      <ScrollView style={{ padding: 10 }}>
         <Text>Hommme</Text>
+
+        <Button
+          mode="contained"
+          onPress={btnPressHandle}
+          style={{ borderRadius: 5 }}
+        >
+          点击添加数据
+        </Button>
     </ScrollView>
     </>
   );

@@ -10,8 +10,16 @@ export function getAppInfoApi() {
 }
 /**
  * @returns 手机号注册
- */ 
-export function joinRegister(data: any) {
+ **/ 
+interface JoinRegisterData {
+  country_code: string;
+  invite_code: string;
+  password: string;
+  password2: string;
+  phone: string;
+  sms_code: string;
+}
+export function joinRegister(data: JoinRegisterData) {
   return axiosInstance({
     url: "/join/register",
     method: "POST",
@@ -59,12 +67,14 @@ export function registerSetting() {
 
 /**
  * @returns 登陆
- * @param data {country_code
-password
-phone
 }
  */ 
-export function joinLogin(data: any) {
+interface joinLogin {
+  password: string;
+  phone: string;
+  country_code: string;
+}
+export function joinLogin(data: joinLogin) {
   return axiosInstance({
     url: "/join/login",
     method: "POST",

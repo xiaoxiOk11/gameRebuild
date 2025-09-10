@@ -1,10 +1,19 @@
 import { countryApi, joinLogin } from '@/api/home';
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Card, Dialog, HelperText, List, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
+
+interface SelectedCountry {
+  code: string;
+  name: string;
+  dialCode: string;
+  preg: string;
+  id:number
+}
 export default function LoginScreen() {
+  // 账号相关状态
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -16,69 +25,66 @@ export default function LoginScreen() {
 
   // 国家相关状态
   const [countries, setCountries] = useState<any[]>([]);
-  const [selectedCountry, setSelectedCountry] = useState<any>({
-    id: '',
+  const [selectedCountry, setSelectedCountry] = useState<SelectedCountry>({
     code: '',
     name: '',
-    dialCode: ''
+    dialCode: '',
+    preg:'',
+    id:0
   });
   const [showCountryModal, setShowCountryModal] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
-  
+
   // login 事件
   const onLogin = async () => {
-     try {
-       setSubmitting(true);
+    setSubmitting(true);
 
-       if (!username || !password) {
-        changeSnackbarVisible(true,"请输入账号和密码")
-         setSubmitting(false);
-         return;
-       }
-       
-       joinLogin({
-        country_code:selectedCountry.code,
-        phone:username,
-        password
-       }).then((res: any) => {
-        changeSnackbarVisible(true,"登录成功！")
+    if (!username || !password) {
+      changeSnackbarVisible(true, "请输入账号和密码")
+      setSubmitting(false);
+      return;
+    }
 
-        setSnackbarVisible(true);
-        // router.replace("/");
-       }).catch((err: any) => {
-       
-        changeSnackbarVisible(true,err.message)
-       }).finally(() => {
-        setSubmitting(false);
-       });
+    joinLogin({
+      country_code: selectedCountry.code,
+      phone: username,
+      password
+    }).then((res: any) => {
+      changeSnackbarVisible(true, "登录成功！")
 
-     } catch (error: any) {
-       changeSnackbarVisible(true,error.message)
-       setSubmitting(false);
-     }
+      setSnackbarVisible(true);
+      localStorage.setItem('token', res.token);
+      localStorage.setItem('userInfo', JSON.stringify(res.userInfo));
+      router.replace("/");
+    }).catch((err: any) => {
+
+      changeSnackbarVisible(true, err.message)
+    }).finally(() => {
+      setSubmitting(false);
+    });
   };
 
   // 提示
-  const changeSnackbarVisible = (type:boolean,message: string) => {
+  const changeSnackbarVisible = (type: boolean, message: string) => {
     setSnackbarMessage(message);
     setSnackbarVisible(type);
   };
   useEffect(() => {
-   
-      countryApi().then((res: any) => {
-        // 将国家数据保存到本地状态
-        if (res && Array.isArray(res)) {
-          setCountries(res);
-          // 默认选择第一个国家
-            setSelectedCountry(res[0]);
-        }
-      })
+
+    countryApi().then((res: any) => {
+      // 将国家数据保存到本地状态
+      if (res && Array.isArray(res)) {
+        setCountries(res);
+        // 默认选择第一个国家
+        setSelectedCountry(res[0]);
+      }
+    })
   }, []); // 空依赖数组
-  
+
   // 监听selectedCountry变化
   useEffect(() => {
-    if(selectedCountry.preg){
+    if (selectedCountry.preg) {
       vertifyPhoneHandle(username)
     }
   }, [selectedCountry]);
@@ -91,13 +97,13 @@ export default function LoginScreen() {
   const usernameError = touched.username && username.trim().length < 3;
   const passwordError = touched.password && password.length < 6;
 
-  const [telRegFlag,setTelRegFlag] = useState(false)
+  const [telRegFlag, setTelRegFlag] = useState(false)
   // 校验输入
   const inputTelHandle = (text: string) => {
     setUsername(text);
     vertifyPhoneHandle(text)
   };
-  const vertifyPhoneHandle = (text:any)=>{
+  const vertifyPhoneHandle = (text: any) => {
     let flag = false
     let regexPattern = selectedCountry.preg
     if (typeof regexPattern === 'string') {
@@ -106,8 +112,8 @@ export default function LoginScreen() {
       // 处理双重转义的字符
       regexPattern = regexPattern.replace(/\\\//g, '/');
     }
-    regexPattern = new RegExp(regexPattern)
-    regexPattern.test(text) ? setTelRegFlag(true) : setTelRegFlag(false)
+    const regexPatternRes = new RegExp(regexPattern)
+    regexPatternRes.test(text) ? setTelRegFlag(true) : setTelRegFlag(false)
   }
   return (
     <View
@@ -115,7 +121,7 @@ export default function LoginScreen() {
     >
       <View style={styles.blobOne} />
       <View style={styles.blobTwo} />
-       <Card style={styles.card} mode="outlined">
+      <Card style={styles.card} mode="outlined">
         <Card.Content>
           <View style={{ alignItems: "center", marginBottom: 8 }}>
             <Image
@@ -128,16 +134,16 @@ export default function LoginScreen() {
             欢迎回来
           </Text>
           <View style={{ height: 8 }} />
-         
-         
+
+
           <View style={styles.phoneInputContainer}>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setShowCountryModal(true)}
               style={styles.countrySelector}
             >
-             
+
               <Text style={styles.countryCode}>
-                {selectedCountry.code }
+                {selectedCountry.code}
               </Text>
               <Text style={styles.dropdownArrow}>▼</Text>
             </TouchableOpacity>
@@ -150,11 +156,11 @@ export default function LoginScreen() {
               theme={{ roundness: 14 }}
               autoCapitalize="none"
               keyboardType="phone-pad"
-             
+
               onBlur={() => setTouched((t) => ({ ...t, username: true }))}
               left={<TextInput.Icon icon="phone" />}
-              right={ <TextInput.Icon
-                icon={ telRegFlag ? "check" : ""}
+              right={<TextInput.Icon
+                icon={telRegFlag ? "check" : ""}
               />}
             />
           </View>
@@ -162,7 +168,7 @@ export default function LoginScreen() {
             type={!telRegFlag ? "error" : "info"}
             visible={touched.username}
           >
-            
+
             {!telRegFlag ? "请输入正确的手机号" : " "}
           </HelperText>
 
@@ -203,7 +209,7 @@ export default function LoginScreen() {
             onPress={onLogin}
             loading={submitting}
             disabled={submitting || usernameError || passwordError}
-            style={[styles.primaryButton,(!telRegFlag || passwordError) && styles.disabledButton]}
+            style={[styles.primaryButton, (!telRegFlag || passwordError) && styles.disabledButton]}
             contentStyle={{ height: 48 }}
           >
             登录
@@ -217,7 +223,7 @@ export default function LoginScreen() {
                 styles.divider,
               ]}
             />
-           
+
             <View
               style={[
                 styles.divider,
@@ -225,9 +231,9 @@ export default function LoginScreen() {
             />
           </View>
 
-          <View style={[{ height: 12}]} />
-           <Link href="/authInfo/register" asChild>
-            <Text style={{ textAlign:'center'}}>
+          <View style={[{ height: 12 }]} />
+          <Link href="/authInfo/register" asChild>
+            <Text style={{ textAlign: 'center' }}>
               没有账号？去注册
             </Text>
           </Link>
@@ -256,7 +262,7 @@ export default function LoginScreen() {
           </Dialog.Actions>
         </Dialog>
       </Portal>
-      
+
       {/* Snackbar 提示 */}
       <Snackbar
         visible={snackbarVisible}
@@ -264,10 +270,10 @@ export default function LoginScreen() {
         duration={3000}
         style={styles.snackbar}
         wrapperStyle={styles.snackbarWrapper}
-       
+
       >
-        <Text style={styles.snackbarText}>{snackbarMessage} 
-          
+        <Text style={styles.snackbarText}>{snackbarMessage}
+
         </Text>
       </Snackbar>
     </View>
@@ -292,7 +298,7 @@ const styles = StyleSheet.create({
     right: -40,
   },
   textCenter: {
-    textAlign:'center'
+    textAlign: 'center'
   },
   blobTwo: {
     position: 'absolute',
@@ -344,14 +350,14 @@ const styles = StyleSheet.create({
     marginRight: 8,
     borderWidth: 1,
     borderColor: '#e0e0e0',
-    height:50
+    height: 50
   },
- 
+
   countryCode: {
     fontSize: 14,
     fontWeight: '500',
     color: '#333',
-    minWidth:30
+    minWidth: 30
   },
   dropdownArrow: {
     fontSize: 12,
@@ -364,11 +370,11 @@ const styles = StyleSheet.create({
   primaryButton: {
     borderRadius: 14,
     backgroundColor: '#7c3aed',
-    color:'#fff'
+    color: '#fff'
   },
   disabledButton: {
     backgroundColor: '#ccc',
-    color:'#000'
+    color: '#000'
   },
   dividerRow: {
     flexDirection: 'row',
@@ -379,17 +385,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 1,
   },
-  socialRow: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
-    // justifyContent: 'center',
-  },
-  socialButton: {
-    minWidth: 100,
-    flex: 0,
-    borderRadius: 5,
-  },
+
   snackbar: {
     backgroundColor: '#333',
     borderRadius: 8,
