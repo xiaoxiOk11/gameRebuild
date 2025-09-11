@@ -1,11 +1,22 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
+
+// 游戏风格的 TabBar 背景组件
+const GameTabBarBackground = () => (
+  <LinearGradient
+    colors={['#1a1a2e', '#16213e', '#0f3460']}
+    start={{ x: 0, y: 0 }}
+    end={{ x: 1, y: 1 }}
+    style={styles.gameTabBarBackground}
+  >
+    <View style={styles.glowEffect} />
+  </LinearGradient>
+);
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -13,31 +24,95 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: '#00ff88', // 霓虹绿色
+        tabBarInactiveTintColor: '#666666', // 灰色
         headerShown: false,
-        tabBarBackground: TabBarBackground,
+        tabBarBackground: GameTabBarBackground,
         tabBarStyle: Platform.select({
           ios: {
-            // Use a transparent background on iOS to show the blur effect
             position: 'absolute',
+            height: 80,
+            borderTopWidth: 0,
+            elevation: 0,
+            shadowOpacity: 0,
           },
-          default: {},
+          default: {
+            height: 80,
+            paddingTop: 8,
+            paddingBottom: 8,
+            borderTopWidth: 0,
+            elevation: 0,
+          },
         }),
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: 'bold',
+          marginTop: 2,
+          textTransform: 'uppercase',
+          letterSpacing: 0.5,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 4,
+        },
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'GAME',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={[styles.iconContainer, focused && styles.activeIconContainer]}>
+              <IconSymbol size={28} name="gamecontroller.fill" color={color} />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="mine"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'PROFILE',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={[styles.iconContainer, focused && styles.activeIconContainer]}>
+              <IconSymbol size={28} name="person.circle.fill" color={color} />
+            </View>
+          ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  gameTabBarBackground: {
+    flex: 1,
+    position: 'relative',
+  },
+  glowEffect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: '#00ff88',
+    shadowColor: '#00ff88',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  iconContainer: {
+    padding: 6,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 255, 136, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 255, 136, 0.2)',
+  },
+  activeIconContainer: {
+    backgroundColor: 'rgba(0, 255, 136, 0.2)',
+    borderColor: '#00ff88',
+    shadowColor: '#00ff88',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+});

@@ -2,8 +2,8 @@
 import useUserStore from '@/store/useSotre';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { ScrollView, Text } from "react-native";
-import { Button } from 'react-native-paper';
+import { ScrollView } from "react-native";
+import { Text } from 'react-native-paper';
 
 
 export default function HomeScreen() {
@@ -17,26 +17,14 @@ export default function HomeScreen() {
       }, 1000);
     }
   }, []);
- 
-  const btnPressHandle = ()=>{
-    console.log(token)
-    if(!token){
-      setToken("123123")
-    }
-    console.log(222)
-  }
+
+
+
   return (
     <>
       <ScrollView style={{ padding: 10 }}>
-        <Text>Hommme</Text>
-        <Button
-          mode="contained"
-          onPress={btnPressHandle}
-          style={{ borderRadius: 5 }}
-        >
-          点击添加数据
-        </Button>
-    </ScrollView>
+        <Text>Home</Text>
+      </ScrollView>
     </>
   );
 }
