@@ -1,17 +1,11 @@
 import { countryApi, joinLogin } from '@/api/home';
+import useUserStore from '@/store/useSotre';
 import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Card, Dialog, HelperText, List, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
 
-interface SelectedCountry {
-  code: string;
-  name: string;
-  dialCode: string;
-  preg: string;
-  id:number
-}
 export default function LoginScreen() {
   // 账号相关状态
   const [username, setUsername] = useState('');
@@ -22,16 +16,9 @@ export default function LoginScreen() {
     username: false,
     password: false,
   });
-
+  const { setToken,setUserInfo ,selectedCountry,setSelectedCountry} = useUserStore();
   // 国家相关状态
   const [countries, setCountries] = useState<any[]>([]);
-  const [selectedCountry, setSelectedCountry] = useState<SelectedCountry>({
-    code: '',
-    name: '',
-    dialCode: '',
-    preg:'',
-    id:0
-  });
   const [showCountryModal, setShowCountryModal] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -52,10 +39,9 @@ export default function LoginScreen() {
       password
     }).then((res: any) => {
       changeSnackbarVisible(true, "登录成功！")
-
       setSnackbarVisible(true);
-      localStorage.setItem('token', res.token);
-      localStorage.setItem('userInfo', JSON.stringify(res.userInfo));
+      setToken(res.accessToken);
+      setUserInfo(res.userInfo)
       router.replace("/");
     }).catch((err: any) => {
 
@@ -77,7 +63,9 @@ export default function LoginScreen() {
       if (res && Array.isArray(res)) {
         setCountries(res);
         // 默认选择第一个国家
-        setSelectedCountry(res[0]);
+        if(!selectedCountry || !res.find((item:any)=>item.id === selectedCountry.id)){
+          setSelectedCountry(res[0]);
+        }
       }
     })
   }, []); // 空依赖数组
@@ -217,29 +205,14 @@ export default function LoginScreen() {
 
           <View style={{ height: 12 }} />
 
-          <View style={styles.dividerRow}>
-            <View
-              style={[
-                styles.divider,
-              ]}
-            />
-
-            <View
-              style={[
-                styles.divider,
-              ]}
-            />
-          </View>
-
-          <View style={[{ height: 12 }]} />
+         
           <Link href="/authInfo/register" asChild>
-            <Text style={{ textAlign: 'center' }}>
-              没有账号？去注册
+            <Text style={{ textAlign: 'center'}}>
+              没有账号？<Text style={{ color: '#7c3aed' }}>去注册</Text>
             </Text>
           </Link>
         </Card.Content>
       </Card>
-
       <Portal>
         <Dialog visible={showCountryModal} onDismiss={() => setShowCountryModal(false)}>
           <Dialog.Title>选择国家/地区</Dialog.Title>

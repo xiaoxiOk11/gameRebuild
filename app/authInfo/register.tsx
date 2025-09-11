@@ -1,11 +1,14 @@
 import { countryApi, joinRegister } from '@/api/home';
+import useUserStore from '@/store/useSotre';
 import { Image } from 'expo-image';
 import { Link, router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Card, Dialog, HelperText, List, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
 
-export default function LoginScreen() {
+export default function RegisterScreen() {
+    const { setToken, setUserInfo, selectedCountry, setSelectedCountry } = useUserStore();
+
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [password2, setPassword2] = useState('');
@@ -26,12 +29,6 @@ export default function LoginScreen() {
     });
     // 国家相关状态
     const [countries, setCountries] = useState<any[]>([]);
-    const [selectedCountry, setSelectedCountry] = useState<any>({
-        id: '',
-        code: '',
-        name: '',
-        dialCode: ''
-    });
 
 
     // 注册 事件
@@ -47,13 +44,13 @@ export default function LoginScreen() {
             sms_code: otpCode,
         }
         joinRegister(data).then((res: any) => {
-            changeSnackbarVisible(true,"注册成功！")
+            changeSnackbarVisible(true, "注册成功！")
             setSnackbarVisible(true);
-            localStorage.setItem('token', res.token);
-            localStorage.setItem('userInfo', JSON.stringify(res.userInfo));
+            setToken(res.accessToken);
+            setUserInfo(res.userInfo)
             router.replace("/");
         }).catch((err: any) => {
-            changeSnackbarVisible(true,err.message)
+            changeSnackbarVisible(true, err.message)
         }).finally(() => {
             setSubmitting(false);
         });
@@ -66,7 +63,9 @@ export default function LoginScreen() {
             if (res && Array.isArray(res)) {
                 setCountries(res);
                 // 默认选择第一个国家
-                setSelectedCountry(res[0]);
+                if (!selectedCountry || !res.find((item: any) => item.id === selectedCountry.id)) {
+                    setSelectedCountry(res[0]);
+                }
             }
         })
     }, []); // 空依赖数组
@@ -103,11 +102,53 @@ export default function LoginScreen() {
             // 处理双重转义的字符
             regexPattern = regexPattern.replace(/\\\//g, '/');
         }
-        regexPattern = new RegExp(regexPattern)
-        regexPattern.test(text) ? setTelRegFlag(true) : setTelRegFlag(false)
+        const regexPatternRes = new RegExp(regexPattern)
+        regexPatternRes.test(text) ? setTelRegFlag(true) : setTelRegFlag(false)
     }
 
+    const [sendOtpFlag, setSendOtpFlag] = useState(false)
+    let [sendOtpTime, setSendOtpTime] = useState(10)
+    const intervalRef = useRef<number | null>(null)
+    const sendOtpHandle = () => {
+        if (sendOtpFlag) {
+            changeSnackbarVisible(true, "请勿重复发送验证码")
+            return
+        }
 
+        // 发送验证码
+        // 使用函数式更新，确保拿到最新状态
+        setSendOtpFlag(true)
+        intervalRef.current = setInterval(() => {
+            setSendOtpTime((prevTime) => {
+                if (prevTime <= 1) {
+                    // 倒计时结束
+                    setSendOtpFlag(false)
+                    if (intervalRef.current) {
+                        clearInterval(intervalRef.current)
+                        intervalRef.current = null
+                    }
+                    return 10
+                }
+                return prevTime - 1
+            })
+        }, 1000)
+
+        // 60秒后兜底清除定时器（可选，函数式更新已处理，这里更安全）
+        setTimeout(() => {
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current)
+                intervalRef.current = null
+            }
+        }, 60000)
+    }
+    // 💡 组件卸载时清理定时器（重要！避免内存泄漏）
+    useEffect(() => {
+        return () => {
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current)
+            }
+        }
+    }, [])
     // 提示
     const changeSnackbarVisible = (type: boolean, message: string) => {
         setSnackbarMessage(message);
@@ -187,8 +228,8 @@ export default function LoginScreen() {
                         <TouchableOpacity
                             style={[styles.countrySelector, , styles.otpCodeStyle]}
                         >
-                            <Button style={styles.sendOtpBtn}>
-                                {'OTP'}
+                            <Button style={styles.sendOtpBtn} onPress={sendOtpHandle}>
+                                {sendOtpFlag ? `${sendOtpTime}s` : 'OTP'}
                             </Button>
                         </TouchableOpacity>
                     </View>
@@ -282,24 +323,9 @@ export default function LoginScreen() {
 
                     <View style={{ height: 12 }} />
 
-                    <View style={styles.dividerRow}>
-                        <View
-                            style={[
-                                styles.divider,
-                            ]}
-                        />
-
-                        <View
-                            style={[
-                                styles.divider,
-                            ]}
-                        />
-                    </View>
-
-                    <View style={[{ height: 12 }]} />
                     <Link href="/authInfo/login" asChild>
                         <Text style={{ textAlign: 'center' }}>
-                            已有账号？去登录
+                            已有账号？<Text style={{ color: '#7c3aed' }}>去登录</Text>
                         </Text>
                     </Link>
                 </Card.Content>
