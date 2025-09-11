@@ -7,7 +7,7 @@ import { Text } from 'react-native-paper';
 
 
 export default function HomeScreen() {
-  const { token, setToken } = useUserStore();
+  const { token } = useUserStore();
 
   useEffect(() => {
     // 设置延迟 避免项目没加载完成，路由报错

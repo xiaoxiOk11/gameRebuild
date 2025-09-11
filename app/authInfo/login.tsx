@@ -1,10 +1,14 @@
 import { countryApi, joinLogin } from '@/api/home';
+import CountryModal from '@/components/CountryModal';
+import { GameStyles } from '@/constants/GameStyles';
+import { GameThemeColors } from '@/constants/ThemeColors';
 import useUserStore from '@/store/useSotre';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Button, Card, Dialog, HelperText, List, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
+import { TouchableOpacity, View } from 'react-native';
+import { Button, Card, HelperText, Portal, Snackbar, Text, TextInput } from 'react-native-paper';
 
 export default function LoginScreen() {
   // 账号相关状态
@@ -104,57 +108,69 @@ export default function LoginScreen() {
     regexPatternRes.test(text) ? setTelRegFlag(true) : setTelRegFlag(false)
   }
   return (
-    <View
-      style={[styles.container]}
+    <LinearGradient
+      colors={GameThemeColors.gradients.background}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={GameStyles.container}
     >
-      <View style={styles.blobOne} />
-      <View style={styles.blobTwo} />
-      <Card style={styles.card} mode="outlined">
-        <Card.Content>
+      <View style={GameStyles.blobOne} />
+      <View style={GameStyles.blobTwo} />
+      <View style={GameStyles.glowEffect} />
+      <View style={GameStyles.card}>
+        <LinearGradient
+          colors={GameThemeColors.gradients.cardBorder}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={GameStyles.cardGradient}
+        />
+        <View style={GameStyles.cardContent}>
+          <Card.Content>
           <View style={{ alignItems: "center", marginBottom: 8 }}>
             <Image
               source={require("../../assets/images/icon.png")}
-              style={styles.logo}
+              style={GameStyles.logo}
               contentFit="contain"
             />
           </View>
-          <Text variant="headlineSmall" style={styles.title}>
+          <Text variant="headlineSmall" style={GameStyles.title}>
             欢迎回来
           </Text>
           <View style={{ height: 8 }} />
 
 
-          <View style={styles.phoneInputContainer}>
+          <View style={GameStyles.phoneInputContainer}>
             <TouchableOpacity
               onPress={() => setShowCountryModal(true)}
-              style={styles.countrySelector}
+              style={GameStyles.countrySelector}
             >
 
-              <Text style={styles.countryCode}>
+              <Text style={GameStyles.countryCode}>
                 {selectedCountry.code}
               </Text>
-              <Text style={styles.dropdownArrow}>▼</Text>
+              <Text style={GameStyles.dropdownArrow}>▼</Text>
             </TouchableOpacity>
             <TextInput
               mode="outlined"
               label="手机号"
               value={username}
               onChangeText={inputTelHandle}
-              style={[styles.input, styles.phoneInput]}
-              theme={{ roundness: 14 }}
+              style={[GameStyles.input, GameStyles.phoneInput]}
+              theme={GameThemeColors.inputTheme}
               autoCapitalize="none"
               keyboardType="phone-pad"
-
               onBlur={() => setTouched((t) => ({ ...t, username: true }))}
-              left={<TextInput.Icon icon="phone" />}
+              left={<TextInput.Icon icon="phone" color={GameThemeColors.icon.primary} />}
               right={<TextInput.Icon
-                icon={telRegFlag ? "check" : ""}
+                icon={telRegFlag ? "check-circle" : ""}
+                color={telRegFlag ? GameThemeColors.icon.primary : "transparent"}
               />}
             />
           </View>
           <HelperText
             type={!telRegFlag ? "error" : "info"}
             visible={touched.username}
+            style={GameStyles.helperText}
           >
 
             {!telRegFlag ? "请输入正确的手机号" : " "}
@@ -165,14 +181,15 @@ export default function LoginScreen() {
             label="密码"
             value={password}
             onChangeText={setPassword}
-            style={styles.input}
-            theme={{ roundness: 14 }}
+            style={GameStyles.input}
+            theme={GameThemeColors.inputTheme}
             secureTextEntry={!showPassword}
             onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-            left={<TextInput.Icon icon="lock" />}
+            left={<TextInput.Icon icon="lock" color={GameThemeColors.icon.primary} />}
             right={
               <TextInput.Icon
                 icon={showPassword ? "eye-off" : "eye"}
+                color={GameThemeColors.icon.primary}
                 onPress={() => setShowPassword((v) => !v)}
               />
             }
@@ -180,13 +197,14 @@ export default function LoginScreen() {
           <HelperText
             type={passwordError ? "error" : "info"}
             visible={touched.password}
+            style={GameStyles.helperText}
           >
             {passwordError ? "密码至少 6 位" : " "}
           </HelperText>
 
           <View style={{ alignItems: "flex-end" }}>
             <TouchableOpacity disabled={submitting}>
-              <Text variant="labelLarge">忘记密码？</Text>
+              <Text variant="labelLarge" style={{ color: GameThemeColors.primary }}>忘记密码？</Text>
             </TouchableOpacity>
           </View>
 
@@ -197,43 +215,33 @@ export default function LoginScreen() {
             onPress={onLogin}
             loading={submitting}
             disabled={submitting || usernameError || passwordError}
-            style={[styles.primaryButton, (!telRegFlag || passwordError) && styles.disabledButton]}
-            contentStyle={{ height: 48 }}
+            style={[GameStyles.primaryButton, (!telRegFlag || passwordError) && GameStyles.disabledButton]}
+            contentStyle={GameStyles.buttonContent}
+            labelStyle={(!telRegFlag || passwordError) ? GameStyles.disabledButtonLabel : GameStyles.buttonLabel}
+            theme={GameThemeColors.buttonTheme}
           >
             登录
           </Button>
 
-          <View style={{ height: 12 }} />
+          <View style={{ height: 22 }} />
 
          
           <Link href="/authInfo/register" asChild>
-            <Text style={{ textAlign: 'center'}}>
-              没有账号？<Text style={{ color: '#7c3aed' }}>去注册</Text>
+            <Text style={GameStyles.linkText}>
+              没有账号？<Text style={GameStyles.linkTextAccent}>去注册</Text>
             </Text>
           </Link>
-        </Card.Content>
-      </Card>
+          </Card.Content>
+        </View>
+      </View>
       <Portal>
-        <Dialog visible={showCountryModal} onDismiss={() => setShowCountryModal(false)}>
-          <Dialog.Title>选择国家/地区</Dialog.Title>
-          <Dialog.ScrollArea style={{ maxHeight: 400 }}>
-            <FlatList
-              data={countries}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={({ item }) => (
-                <List.Item
-                  title={` ${item.name}`}
-                  description={item.code}
-                  onPress={() => handleCountrySelect(item)}
-                  right={() => selectedCountry.id === item.id ? <List.Icon icon="check" /> : null}
-                />
-              )}
-            />
-          </Dialog.ScrollArea>
-          <Dialog.Actions>
-            <Button onPress={() => setShowCountryModal(false)}>取消</Button>
-          </Dialog.Actions>
-        </Dialog>
+        <CountryModal
+          visible={showCountryModal}
+          onDismiss={() => setShowCountryModal(false)}
+          countries={countries}
+          selectedCountry={selectedCountry}
+          onSelectCountry={setSelectedCountry}
+        />
       </Portal>
 
       {/* Snackbar 提示 */}
@@ -241,145 +249,14 @@ export default function LoginScreen() {
         visible={snackbarVisible}
         onDismiss={() => setSnackbarVisible(false)}
         duration={3000}
-        style={styles.snackbar}
-        wrapperStyle={styles.snackbarWrapper}
+        style={GameStyles.snackbar}
+        wrapperStyle={GameStyles.snackbarWrapper}
 
       >
-        <Text style={styles.snackbarText}>{snackbarMessage}
+        <Text style={GameStyles.snackbarText}>{snackbarMessage}
 
         </Text>
       </Snackbar>
-    </View>
+    </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  blobOne: {
-    position: 'absolute',
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: '#7c3aed',
-    opacity: 0.2,
-    top: -40,
-    right: -40,
-  },
-  textCenter: {
-    textAlign: 'center'
-  },
-  blobTwo: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#22d3ee',
-    opacity: 0.18,
-    bottom: -40,
-    left: -40,
-  },
-  card: {
-    marginHorizontal: 16,
-    borderRadius: 20,
-    overflow: 'hidden',
-    // 使用outlined模式，避免shadow警告
-    borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.1)',
-  },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: 12,
-    marginBottom: 4,
-  },
-  title: {
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  subtitle: {
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  input: {
-    marginBottom: 8,
-  },
-  phoneInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    // marginBottom: 8,
-  },
-  countrySelector: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 8,
-    backgroundColor: '#f5f5f5',
-    borderRadius: 14,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    height: 50
-  },
-
-  countryCode: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333',
-    minWidth: 30
-  },
-  dropdownArrow: {
-    fontSize: 12,
-    color: '#999',
-    marginLeft: 4,
-  },
-  phoneInput: {
-    flex: 1,
-  },
-  primaryButton: {
-    borderRadius: 14,
-    backgroundColor: '#7c3aed',
-    color: '#fff'
-  },
-  disabledButton: {
-    backgroundColor: '#ccc',
-    color: '#000'
-  },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 8,
-  },
-  divider: {
-    flex: 1,
-    height: 1,
-  },
-
-  snackbar: {
-    backgroundColor: '#333',
-    borderRadius: 8,
-    marginHorizontal: 16,
-    alignSelf: 'center',
-    minWidth: 200,
-    maxWidth: '80%',
-  },
-  snackbarText: {
-    textAlign: 'center',
-    color: '#fff',
-    fontSize: 14,
-    paddingVertical: 8,
-  },
-  snackbarWrapper: {
-    position: 'absolute',
-    bottom: '50%',
-    left: 0,
-    right: 0,
-    zIndex: 1000,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});

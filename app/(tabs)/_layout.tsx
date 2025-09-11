@@ -4,12 +4,13 @@ import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { GameThemeColors } from '@/constants/ThemeColors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
-// 游戏风格的 TabBar 背景组件
+// 黑金主题的 TabBar 背景组件
 const GameTabBarBackground = () => (
   <LinearGradient
-    colors={['#1a1a2e', '#16213e', '#0f3460']}
+    colors={GameThemeColors.gradients.background}
     start={{ x: 0, y: 0 }}
     end={{ x: 1, y: 1 }}
     style={styles.gameTabBarBackground}
@@ -24,8 +25,8 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#00ff88', // 霓虹绿色
-        tabBarInactiveTintColor: '#666666', // 灰色
+        tabBarActiveTintColor: GameThemeColors.primary, // 金色
+        tabBarInactiveTintColor: GameThemeColors.text.muted, // 弱化文字颜色
         headerShown: false,
         tabBarBackground: GameTabBarBackground,
         tabBarStyle: Platform.select({
@@ -92,8 +93,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: '#00ff88',
-    shadowColor: '#00ff88',
+    backgroundColor: GameThemeColors.primary,
+    shadowColor: GameThemeColors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 10,
@@ -102,14 +103,14 @@ const styles = StyleSheet.create({
   iconContainer: {
     padding: 6,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 255, 136, 0.1)',
+    backgroundColor: 'rgba(255, 215, 0, 0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 255, 136, 0.2)',
+    borderColor: 'rgba(255, 215, 0, 0.2)',
   },
   activeIconContainer: {
-    backgroundColor: 'rgba(0, 255, 136, 0.2)',
-    borderColor: '#00ff88',
-    shadowColor: '#00ff88',
+    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+    borderColor: GameThemeColors.primary,
+    shadowColor: GameThemeColors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 8,
