@@ -8,6 +8,15 @@ export function getAppInfoApi() {
     url: "/setting/app",
   });
 }
+
+/**
+ * @returns homeBanner 
+ */ 
+export function getHomeBanner() {
+  return axiosInstance({
+    url: "/home/banner",
+  });
+}
 /**
  * @returns 手机号注册
  **/ 

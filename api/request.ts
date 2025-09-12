@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
@@ -7,7 +8,6 @@ interface HttpResponse<T> {
   message: string;
   data: T;
 }
-
 // API基础URL - 根据环境配置
 const API_BASE_URL =  'https://bet.ebag7.com/api'; // 生产环境
 
@@ -20,17 +20,30 @@ const axiosInstance: AxiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
-      // 从AsyncStorage获取语言设置
-      const lang =  localStorage.getItem('lang') || 'en';
+      // 从 AsyncStorage 获取语言设置
+      const lang = await AsyncStorage.getItem('lang') || 'en';
       
-      // 从AsyncStorage获取token
-      const token = ( localStorage.getItem("token")) || "";
-
+      // 从 AsyncStorage 获取用户数据
+      const userData = await AsyncStorage.getItem('user-storage');
+      let token = '';
+      
+      if (userData) {
+        try {
+          const parsedData = JSON.parse(userData);
+          token = parsedData?.state?.token || '';
+        } catch (parseError) {
+          console.warn('Failed to parse user data:', parseError);
+        }
+      }
+      
+      // 设置请求头
       config.headers.set('Content-Type', 'application/json');
       config.headers.set('Accept', 'application/json');
       config.headers.set('lang', lang);
-      config.headers.set('Authorization', token ? `Bearer ${token}` : '');
-
+      if (token) {
+        config.headers.set('Authorization', token);
+      }
+      
       return config;
     } catch (error) {
       console.error('Request interceptor error:', error);
@@ -60,13 +73,12 @@ axiosInstance.interceptors.response.use(
       Alert.alert('请求失败', `请求的资源不存在: ${response.config?.url}`);
       return Promise.reject({ message: `[404] ${response.config?.url}` });
     }
-
+ 
     // 成功响应处理
     if (response.status === 200) {
       switch (code) {
         case 1000:
           return data.data;
-  
         default:
           return Promise.reject({ message, code, data });
       }
@@ -75,22 +87,16 @@ axiosInstance.interceptors.response.use(
     return response;
   },
   async (error) => {
-    console.error('Response error:', error);
+    // console.error('Response error:', error);
 
     if (error.response?.status === 401) {
-      // 清除本地存储的token
-      await localStorage.removeItem('token');
-      await localStorage.removeItem('user_data');
-      
-      // 跳转到登录页
-      Alert.alert('登录过期', '请重新登录', [
-        {
-          text: '确定',
-          onPress: () => {
-            router.replace('/authInfo/login');
-          }
-        }
-      ]);
+      try {
+        // 清除本地存储的token
+        await AsyncStorage.removeItem('user-storage');
+        router.replace('/authInfo/login');
+      } catch (storageError) {
+        console.error('Failed to clear user storage:', storageError);
+      }
       
       return Promise.reject({ message: '登录已过期，请重新登录' });
     }

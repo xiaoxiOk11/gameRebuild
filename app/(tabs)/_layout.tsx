@@ -1,3 +1,12 @@
+if (typeof window !== 'undefined' && !window.setImmediate) {
+  window.setImmediate = function (callback, ...args) {
+    return setTimeout(() => callback(...args), 0)
+  }
+  window.clearImmediate = function (id) {
+    clearTimeout(id)
+  }
+}
+
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import React from 'react';

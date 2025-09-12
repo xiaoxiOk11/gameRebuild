@@ -128,7 +128,7 @@ export default function LoginScreen() {
           <Card.Content>
           <View style={{ alignItems: "center", marginBottom: 8 }}>
             <Image
-              source={require("../../assets/images/icon.png")}
+              source={require("../../assets/images/ico.png")}
               style={GameStyles.logo}
               contentFit="contain"
             />

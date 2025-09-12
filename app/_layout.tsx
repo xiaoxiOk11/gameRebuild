@@ -23,7 +23,8 @@ export default function RootLayout() {
           <Stack.Screen name="+not-found" />
           <Stack.Screen name="authInfo/login" options={{ headerShown: false }} />
           <Stack.Screen name="authInfo/register" options={{ headerShown: false }} />
-
+          <Stack.Screen name="pay/recharge" options={{ headerShown: false }} />
+          <Stack.Screen name="pay/withdrawal" options={{ headerShown: false }} />
         </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>
